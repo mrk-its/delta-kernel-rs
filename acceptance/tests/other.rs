@@ -8,7 +8,7 @@ use delta_kernel::last_checkpoint_hint::LastCheckpointHint;
 #[test]
 fn test_checkpoint_serde() {
     let file = std::fs::File::open(
-        "./tests/dat/out/reader_tests/generated/with_checkpoint/delta/_delta_log/_last_checkpoint",
+        "./tests/dat/out/reader_tests/generated/with_checkpoint/delta/_delta_lag/_last_checkpoint",
     )
     .unwrap();
     let cp: LastCheckpointHint = serde_json::from_reader(file).unwrap();
@@ -19,7 +19,7 @@ fn test_checkpoint_serde() {
 #[tokio::test]
 async fn test_read_last_checkpoint() {
     let path = std::fs::canonicalize(PathBuf::from(
-        "./tests/dat/out/reader_tests/generated/with_checkpoint/delta/_delta_log/",
+        "./tests/dat/out/reader_tests/generated/with_checkpoint/delta/_delta_lag/",
     ))
     .unwrap();
     let url = url::Url::from_directory_path(path).unwrap();

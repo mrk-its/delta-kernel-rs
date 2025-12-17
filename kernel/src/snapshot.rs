@@ -935,7 +935,7 @@ mod tests {
     fn test_read_table_with_missing_last_checkpoint() {
         // this table doesn't have a _last_checkpoint file
         let path = std::fs::canonicalize(PathBuf::from(
-            "./tests/data/table-with-dv-small/_delta_log/",
+            "./tests/data/table-with-dv-small/_delta_lag/",
         ))
         .unwrap();
         let url = url::Url::from_directory_path(path).unwrap();
@@ -1392,7 +1392,7 @@ mod tests {
         // Create a log segment with only checkpoint and no commit file (simulating scenario
         // where a checkpoint exists but the commit file has been cleaned up)
         let checkpoint_parts = vec![ParsedLogPath::try_from(crate::FileMeta {
-            location: url.join("_delta_log/00000000000000000000.checkpoint.parquet")?,
+            location: url.join("_delta_lag/00000000000000000000.checkpoint.parquet")?,
             last_modified: 0,
             size: 100,
         })?
@@ -1406,7 +1406,7 @@ mod tests {
             latest_commit_file: None, // No commit file
         };
 
-        let log_segment = LogSegment::try_new(listed_files, url.join("_delta_log/")?, Some(0))?;
+        let log_segment = LogSegment::try_new(listed_files, url.join("_delta_lag/")?, Some(0))?;
         let table_config = snapshot.table_configuration().clone();
 
         // Create snapshot without commit file in log segment
@@ -1577,7 +1577,7 @@ mod tests {
         );
 
         // Create log_tail with FileMeta for version 2
-        let commit_2_url = url.join("_delta_log/")?.join("00000000000000000002.json")?;
+        let commit_2_url = url.join("_delta_lag/")?.join("00000000000000000002.json")?;
         let file_meta = crate::FileMeta {
             location: commit_2_url,
             last_modified: 1234567890,

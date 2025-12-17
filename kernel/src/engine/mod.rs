@@ -82,7 +82,7 @@ mod tests {
         assert_eq!(files.len(), expected_names.len());
 
         // list files inside a directory / key prefix
-        let test_url = base_url.join("_delta_log/").unwrap();
+        let test_url = base_url.join("_delta_lag/").unwrap();
         let files: Vec<_> = storage.list_from(&test_url).unwrap().try_collect().unwrap();
         assert_eq!(files.len(), expected_names.len());
         for (file, expected) in files.iter().zip(expected_names.iter()) {

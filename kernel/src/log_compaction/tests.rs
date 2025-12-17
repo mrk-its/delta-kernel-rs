@@ -263,7 +263,7 @@ fn test_no_compaction_staged_commits() {
     let protocol_action = serde_json::to_string(&protocol).unwrap();
 
     // Write version 0
-    let commit_0_path = Path::from("_delta_log/00000000000000000000.json");
+    let commit_0_path = Path::from("_delta_lag/00000000000000000000.json");
     futures::executor::block_on(async {
         store
             .put(
@@ -276,7 +276,7 @@ fn test_no_compaction_staged_commits() {
 
     // Write version 1
     let add_action = serde_json::to_string(&Action::Add(Add::default())).unwrap();
-    let commit_1_path = Path::from("_delta_log/00000000000000000001.json");
+    let commit_1_path = Path::from("_delta_lag/00000000000000000001.json");
     futures::executor::block_on(async {
         store
             .put(&commit_1_path, add_action.clone().into())
@@ -286,7 +286,7 @@ fn test_no_compaction_staged_commits() {
 
     // Write a staged commit (this would normally be filtered out during listing)
     let staged_commit_path = Path::from(
-        "_delta_log/_staged_commits/00000000000000000002.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
+        "_delta_lag/_staged_commits/00000000000000000002.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
     );
     futures::executor::block_on(async {
         store

@@ -53,7 +53,7 @@ async fn action_reconciliation_round_trip() -> Result<(), Box<dyn std::error::Er
 "#;
     store
         .put(
-            &Path::from("test_compaction_table/_delta_log/00000000000000000001.json"),
+            &Path::from("test_compaction_table/_delta_lag/00000000000000000001.json"),
             commit1_content.as_bytes().into(),
         )
         .await?;
@@ -71,7 +71,7 @@ async fn action_reconciliation_round_trip() -> Result<(), Box<dyn std::error::Er
     );
     store
         .put(
-            &Path::from("test_compaction_table/_delta_log/00000000000000000002.json"),
+            &Path::from("test_compaction_table/_delta_lag/00000000000000000002.json"),
             commit2_content.clone().into_bytes().into(),
         )
         .await?;
@@ -229,7 +229,7 @@ async fn expired_tombstone_exclusion() -> Result<(), Box<dyn std::error::Error>>
 "#;
     store
         .put(
-            &Path::from("test_expired_tombstone_table/_delta_log/00000000000000000001.json"),
+            &Path::from("test_expired_tombstone_table/_delta_lag/00000000000000000001.json"),
             commit1_content.as_bytes().into(),
         )
         .await?;
@@ -251,7 +251,7 @@ async fn expired_tombstone_exclusion() -> Result<(), Box<dyn std::error::Error>>
     );
     store
         .put(
-            &Path::from("test_expired_tombstone_table/_delta_log/00000000000000000002.json"),
+            &Path::from("test_expired_tombstone_table/_delta_lag/00000000000000000002.json"),
             commit2_content.into_bytes().into(),
         )
         .await?;
@@ -272,7 +272,7 @@ async fn expired_tombstone_exclusion() -> Result<(), Box<dyn std::error::Error>>
     );
     store
         .put(
-            &Path::from("test_expired_tombstone_table/_delta_log/00000000000000000003.json"),
+            &Path::from("test_expired_tombstone_table/_delta_lag/00000000000000000003.json"),
             commit3_content.into_bytes().into(),
         )
         .await?;

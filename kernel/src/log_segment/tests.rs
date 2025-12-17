@@ -79,7 +79,7 @@ fn test_replay_for_metadata() {
 // get an ObjectStore path for a checkpoint file, based on version, part number, and total number of parts
 fn delta_path_for_multipart_checkpoint(version: u64, part_num: u32, num_parts: u32) -> Path {
     let path =
-        format!("_delta_log/{version:020}.checkpoint.{part_num:010}.{num_parts:010}.parquet");
+        format!("_delta_lag/{version:020}.checkpoint.{part_num:010}.{num_parts:010}.parquet");
     Path::from(path.as_str())
 }
 
@@ -106,7 +106,7 @@ fn build_log_with_paths_and_checkpoint(
                 serde_json::to_string(checkpoint_metadata).expect("Serialize checkpoint");
             store
                 .put(
-                    &Path::from("_delta_log/_last_checkpoint"),
+                    &Path::from("_delta_lag/_last_checkpoint"),
                     checkpoint_str.into(),
                 )
                 .await
@@ -117,7 +117,7 @@ fn build_log_with_paths_and_checkpoint(
     let storage = ObjectStoreStorageHandler::new(store, Arc::new(TokioBackgroundExecutor::new()));
 
     let table_root = Url::parse("memory:///").expect("valid url");
-    let log_root = table_root.join("_delta_log/").unwrap();
+    let log_root = table_root.join("_delta_lag/").unwrap();
     (Box::new(storage), log_root)
 }
 
@@ -127,7 +127,7 @@ fn new_in_memory_store() -> (Arc<InMemory>, Url) {
         Arc::new(InMemory::new()),
         Url::parse("memory:///")
             .unwrap()
-            .join("_delta_log/")
+            .join("_delta_lag/")
             .unwrap(),
     )
 }
@@ -158,7 +158,7 @@ pub(crate) fn add_checkpoint_to_store(
     data: Box<dyn EngineData>,
     filename: &str,
 ) -> DeltaResult<()> {
-    let path = format!("_delta_log/{filename}");
+    let path = format!("_delta_lag/{filename}");
     write_parquet_to_store(store, path, data)
 }
 
@@ -169,7 +169,7 @@ fn add_sidecar_to_store(
     data: Box<dyn EngineData>,
     filename: &str,
 ) -> DeltaResult<()> {
-    let path = format!("_delta_log/_sidecars/{filename}");
+    let path = format!("_delta_lag/_sidecars/{filename}");
     write_parquet_to_store(store, path, data)
 }
 
@@ -185,7 +185,7 @@ fn write_json_to_store(
         .map(|action| serde_json::to_string(&action).expect("action to string"))
         .collect();
     let content = json_lines.join("\n");
-    let checkpoint_path = format!("_delta_log/{filename}");
+    let checkpoint_path = format!("_delta_lag/{filename}");
 
     tokio::runtime::Runtime::new()
         .expect("create tokio runtime")
@@ -875,7 +875,7 @@ fn test_non_contiguous_log() {
     let expected_error_pattern = "Generic delta kernel error: Expected ordered contiguous \
         commit files [ParsedLogPath { location: FileMeta { location: Url { scheme: \"memory\", \
         cannot_be_a_base: false, username: \"\", password: None, host: None, port: None, path: \
-        \"/_delta_log/00000000000000000000.json\", query: None, fragment: None }, last_modified:";
+        \"/_delta_lag/00000000000000000000.json\", query: None, fragment: None }, last_modified:";
     assert_result_error_with_message(log_segment_res, expected_error_pattern);
 
     let log_segment_res =
@@ -908,19 +908,19 @@ fn table_changes_fails_with_larger_start_version_than_end() {
 }
 #[test]
 fn test_sidecar_to_filemeta_valid_paths() -> DeltaResult<()> {
-    let log_root = Url::parse("file:///var/_delta_log/")?;
+    let log_root = Url::parse("file:///var/_delta_lag/")?;
     let test_cases = [
         (
             "example.parquet",
-            "file:///var/_delta_log/_sidecars/example.parquet",
+            "file:///var/_delta_lag/_sidecars/example.parquet",
         ),
         (
-            "file:///var/_delta_log/_sidecars/example.parquet",
-            "file:///var/_delta_log/_sidecars/example.parquet",
+            "file:///var/_delta_lag/_sidecars/example.parquet",
+            "file:///var/_delta_lag/_sidecars/example.parquet",
         ),
         (
             "test/test/example.parquet",
-            "file:///var/_delta_log/_sidecars/test/test/example.parquet",
+            "file:///var/_delta_lag/_sidecars/test/test/example.parquet",
         ),
     ];
 
@@ -1026,7 +1026,7 @@ fn test_checkpoint_batch_with_sidecar_files_that_do_not_exist() -> DeltaResult<(
 
     // Assert that an error is returned when trying to read sidecar files that do not exist
     let err = iter.next().unwrap();
-    assert_result_error_with_message(err, "Arrow error: External: Object at location _delta_log/_sidecars/sidecarfile1.parquet not found: No data in memory found. Location: _delta_log/_sidecars/sidecarfile1.parquet");
+    assert_result_error_with_message(err, "Arrow error: External: Object at location _delta_log/_sidecars/sidecarfile1.parquet not found: No data in memory found. Location: _delta_lag/_sidecars/sidecarfile1.parquet");
 
     Ok(())
 }
@@ -1428,7 +1428,7 @@ fn test_list_log_files_with_version() -> DeltaResult<()> {
     let latest_crc = result.latest_crc_file.unwrap();
     assert_eq!(
         latest_crc.location.location.path(),
-        "/_delta_log/00000000000000000001.crc".to_string()
+        "/_delta_lag/00000000000000000001.crc".to_string()
     );
     assert_eq!(latest_crc.version, 1);
     assert_eq!(latest_crc.filename, "00000000000000000001.crc".to_string());
@@ -1595,7 +1595,7 @@ fn test_commit_cover(
         version_to_load,
     );
     let cover = log_segment.find_commit_cover();
-    // our test-utils include "_delta_log" in the path, which is already in log_segment.log_root, so
+    // our test-utils include "_delta_lag" in the path, which is already in log_segment.log_root, so
     // we don't use them. TODO: Unify this
     let expected_locations = expected_files.iter().map(|ef| match ef {
         ExpectedFile::Commit(version) => log_segment
@@ -1769,16 +1769,16 @@ fn test_debug_assert_listed_log_file_in_order_compaction_files() {
         vec![],
         vec![
             create_log_path(
-                "file:///_delta_log/00000000000000000000.00000000000000000004.compacted.json",
+                "file:///_delta_lag/00000000000000000000.00000000000000000004.compacted.json",
             ),
             create_log_path(
-                "file:///_delta_log/00000000000000000001.00000000000000000002.compacted.json",
+                "file:///_delta_lag/00000000000000000001.00000000000000000002.compacted.json",
             ),
         ],
         vec![],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
 }
@@ -1791,16 +1791,16 @@ fn test_debug_assert_listed_log_file_out_of_order_compaction_files() {
         vec![],
         vec![
             create_log_path(
-                "file:///_delta_log/00000000000000000000.00000000000000000004.compacted.json",
+                "file:///_delta_lag/00000000000000000000.00000000000000000004.compacted.json",
             ),
             create_log_path(
-                "file:///_delta_log/00000000000000000000.00000000000000000003.compacted.json",
+                "file:///_delta_lag/00000000000000000000.00000000000000000003.compacted.json",
             ),
         ],
         vec![],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
 }
@@ -1814,15 +1814,15 @@ fn test_debug_assert_listed_log_file_different_multipart_checkpoint_versions() {
         vec![],
         vec![
             create_log_path(
-                "file:///_delta_log/00000000000000000010.checkpoint.0000000001.0000000002.parquet",
+                "file:///_delta_lag/00000000000000000010.checkpoint.0000000001.0000000002.parquet",
             ),
             create_log_path(
-                "file:///_delta_log/00000000000000000011.checkpoint.0000000002.0000000002.parquet",
+                "file:///_delta_lag/00000000000000000011.checkpoint.0000000002.0000000002.parquet",
             ),
         ],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
 }
@@ -1836,15 +1836,15 @@ fn test_debug_assert_listed_log_file_invalid_multipart_checkpoint() {
         vec![],
         vec![
             create_log_path(
-                "file:///_delta_log/00000000000000000010.checkpoint.0000000001.0000000003.parquet",
+                "file:///_delta_lag/00000000000000000010.checkpoint.0000000001.0000000003.parquet",
             ),
             create_log_path(
-                "file:///_delta_log/00000000000000000011.checkpoint.0000000002.0000000003.parquet",
+                "file:///_delta_lag/00000000000000000011.checkpoint.0000000002.0000000003.parquet",
             ),
         ],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
 }
@@ -2219,15 +2219,15 @@ fn test_latest_commit_file_edge_case_commit_before_checkpoint() {
 fn test_log_segment_contiguous_commit_files() {
     let res = ListedLogFiles::try_new(
         vec![
-            create_log_path("file:///_delta_log/00000000000000000001.json"),
-            create_log_path("file:///_delta_log/00000000000000000002.json"),
-            create_log_path("file:///_delta_log/00000000000000000003.json"),
+            create_log_path("file:///_delta_lag/00000000000000000001.json"),
+            create_log_path("file:///_delta_lag/00000000000000000002.json"),
+            create_log_path("file:///_delta_lag/00000000000000000003.json"),
         ],
         vec![],
         vec![],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
     assert!(res.is_ok());
@@ -2235,14 +2235,14 @@ fn test_log_segment_contiguous_commit_files() {
     // allow gaps in ListedLogFiles
     let listed = ListedLogFiles::try_new(
         vec![
-            create_log_path("file:///_delta_log/00000000000000000001.json"),
-            create_log_path("file:///_delta_log/00000000000000000003.json"),
+            create_log_path("file:///_delta_lag/00000000000000000001.json"),
+            create_log_path("file:///_delta_lag/00000000000000000003.json"),
         ],
         vec![],
         vec![],
         None,
         Some(create_log_path(
-            "file:///_delta_log/00000000000000000001.json",
+            "file:///_delta_lag/00000000000000000001.json",
         )),
     );
 
@@ -2253,11 +2253,11 @@ fn test_log_segment_contiguous_commit_files() {
         "Generic delta kernel error: Expected ordered \
         contiguous commit files [ParsedLogPath { location: FileMeta { location: Url { scheme: \
         \"file\", cannot_be_a_base: false, username: \"\", password: None, host: None, port: \
-        None, path: \"/_delta_log/00000000000000000001.json\", query: None, fragment: None }, last_modified: \
+        None, path: \"/_delta_lag/00000000000000000001.json\", query: None, fragment: None }, last_modified: \
         0, size: 0 }, filename: \"00000000000000000001.json\", extension: \"json\", version: 1, \
         file_type: Commit }, ParsedLogPath { location: FileMeta { location: Url { scheme: \
         \"file\", cannot_be_a_base: false, username: \"\", password: None, host: None, port: \
-        None, path: \"/_delta_log/00000000000000000003.json\", query: None, fragment: None }, last_modified: \
+        None, path: \"/_delta_lag/00000000000000000003.json\", query: None, fragment: None }, last_modified: \
         0, size: 0 }, filename: \"00000000000000000003.json\", extension: \"json\", version: 3, \
         file_type: Commit }]",
     );
@@ -2269,9 +2269,9 @@ fn test_publish_validation() {
 
     // Test with only regular committed files - should pass validation
     let regular_commits = vec![
-        create_log_path("file:///path/_delta_log/00000000000000000000.json"),
-        create_log_path("file:///path/_delta_log/00000000000000000001.json"),
-        create_log_path("file:///path/_delta_log/00000000000000000002.json"),
+        create_log_path("file:///path/_delta_lag/00000000000000000000.json"),
+        create_log_path("file:///path/_delta_lag/00000000000000000001.json"),
+        create_log_path("file:///path/_delta_lag/00000000000000000002.json"),
     ];
 
     let log_segment = LogSegment {
@@ -2289,9 +2289,9 @@ fn test_publish_validation() {
 
     // Test with a staged commit - should fail validation
     let with_staged = vec![
-        create_log_path("file:///path/_delta_log/00000000000000000000.json"),
-        create_log_path("file:///path/_delta_log/00000000000000000001.json"),
-        create_log_path("file:///path/_delta_log/_staged_commits/00000000000000000002.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json"),
+        create_log_path("file:///path/_delta_lag/00000000000000000000.json"),
+        create_log_path("file:///path/_delta_lag/00000000000000000001.json"),
+        create_log_path("file:///path/_delta_lag/_staged_commits/00000000000000000002.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json"),
     ];
 
     let log_segment_with_staged = LogSegment {

@@ -61,7 +61,7 @@ impl LogPath {
             return Err(Error::invalid_table_location(table_root));
         }
         table_root
-            .join("_delta_log/")
+            .join("_delta_lag/")
             .and_then(|url| url.join("_staged_commits/"))
             .and_then(|url| url.join(filename))
             .map_err(|_| Error::invalid_table_location(table_root))
@@ -85,7 +85,7 @@ mod test {
             .expect("Failed to create staged commit log path");
 
         let expected_path =
-            Url::from_str("s3://my-bucket/my-table/_delta_log/_staged_commits/00000000000000000010.3a0d65cd-4a56-49a8-937b-95f9e3ee90e5.json")
+            Url::from_str("s3://my-bucket/my-table/_delta_lag/_staged_commits/00000000000000000010.3a0d65cd-4a56-49a8-937b-95f9e3ee90e5.json")
                 .unwrap();
         let expected = FileMeta {
             location: expected_path,

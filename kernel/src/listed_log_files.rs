@@ -443,27 +443,27 @@ mod list_log_files_with_log_tail_tests {
         log_files: Vec<(Version, LogPathFileType, CommitSource)>,
     ) -> (Box<dyn StorageHandler>, Url) {
         let store = Arc::new(InMemory::new());
-        let log_root = Url::parse("memory:///_delta_log/").unwrap();
+        let log_root = Url::parse("memory:///_delta_lag/").unwrap();
 
         block_on(async {
             for (version, file_type, source) in log_files {
                 let path = match file_type {
                     LogPathFileType::Commit => {
-                        format!("_delta_log/{version:020}.json")
+                        format!("_delta_lag/{version:020}.json")
                     }
                     LogPathFileType::StagedCommit => {
                         let uuid = uuid::Uuid::new_v4();
-                        format!("_delta_log/_staged_commits/{version:020}.{uuid}.json")
+                        format!("_delta_lag/_staged_commits/{version:020}.{uuid}.json")
                     }
                     LogPathFileType::SinglePartCheckpoint => {
-                        format!("_delta_log/{version:020}.checkpoint.parquet")
+                        format!("_delta_lag/{version:020}.checkpoint.parquet")
                     }
                     LogPathFileType::MultiPartCheckpoint {
                         part_num,
                         num_parts,
                     } => {
                         format!(
-                            "_delta_log/{version:020}.checkpoint.{part_num:010}.{num_parts:010}.parquet"
+                            "_delta_lag/{version:020}.checkpoint.{part_num:010}.{num_parts:010}.parquet"
                         )
                     }
                     _ => panic!("Unsupported file type in test"),
@@ -490,7 +490,7 @@ mod list_log_files_with_log_tail_tests {
         file_type: LogPathFileType,
         source: CommitSource,
     ) -> ParsedLogPath {
-        let url = Url::parse(&format!("memory:///_delta_log/{version:020}.json")).unwrap();
+        let url = Url::parse(&format!("memory:///_delta_lag/{version:020}.json")).unwrap();
         let mut filename_path_segments = url.path_segments().unwrap();
         let filename = filename_path_segments.next_back().unwrap().to_string();
         let extension = filename.split('.').next_back().unwrap().to_string();

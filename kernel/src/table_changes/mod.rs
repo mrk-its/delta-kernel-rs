@@ -136,7 +136,7 @@ impl TableChanges {
         start_version: Version,
         end_version: Option<Version>,
     ) -> DeltaResult<Self> {
-        let log_root = table_root.join("_delta_log/")?;
+        let log_root = table_root.join("_delta_lag/")?;
         let log_segment = LogSegment::for_table_changes(
             engine.storage_handler().as_ref(),
             log_root,

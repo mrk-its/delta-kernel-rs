@@ -240,14 +240,14 @@ async fn create_table(table_url: &Url, schema: &SchemaRef) -> DeltaResult<()> {
 
     // Write the initial transaction with protocol and metadata to 0.json
     let delta_log_path = table_url
-        .join("_delta_log/")?
+        .join("_delta_lag/")?
         .to_file_path()
         .map_err(|_e| Error::generic("URL cannot be converted to local file path"))?;
     let file_path = delta_log_path.join("00000000000000000000.json");
 
     // Create the _delta_log directory if it doesn't exist
     create_dir_all(&delta_log_path)
-        .map_err(|e| Error::generic(format!("Failed to create _delta_log directory: {e}")))?;
+        .map_err(|e| Error::generic(format!("Failed to create _delta_lag directory: {e}")))?;
 
     // Write the file using standard filesystem operations
     write(&file_path, data)

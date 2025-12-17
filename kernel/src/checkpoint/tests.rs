@@ -161,7 +161,7 @@ fn new_in_memory_store() -> (Arc<InMemory>, Url) {
         Arc::new(InMemory::new()),
         Url::parse("memory:///")
             .unwrap()
-            .join("_delta_log/")
+            .join("_delta_lag/")
             .unwrap(),
     )
 }
@@ -261,7 +261,7 @@ fn assert_last_checkpoint_contents(
 
 /// Reads the `_last_checkpoint` file from storage
 fn read_last_checkpoint_file(store: &Arc<InMemory>) -> DeltaResult<Value> {
-    let path = Path::from("_delta_log/_last_checkpoint");
+    let path = Path::from("_delta_lag/_last_checkpoint");
     let rt = tokio::runtime::Runtime::new().expect("create tokio runtime");
     let byte_data = rt.block_on(async {
         let data = store.get(&path).await?;
@@ -306,7 +306,7 @@ fn test_v1_checkpoint_latest_version_by_default() -> DeltaResult<()> {
     // Verify the checkpoint file path is the latest version by default.
     assert_eq!(
         writer.checkpoint_path()?,
-        Url::parse("memory:///_delta_log/00000000000000000002.checkpoint.parquet")?
+        Url::parse("memory:///_delta_lag/00000000000000000002.checkpoint.parquet")?
     );
 
     let mut data_iter = writer.checkpoint_data(&engine)?;
@@ -376,7 +376,7 @@ fn test_v1_checkpoint_specific_version() -> DeltaResult<()> {
     // Verify the checkpoint file path is the specified version.
     assert_eq!(
         writer.checkpoint_path()?,
-        Url::parse("memory:///_delta_log/00000000000000000000.checkpoint.parquet")?
+        Url::parse("memory:///_delta_lag/00000000000000000000.checkpoint.parquet")?
     );
 
     let mut data_iter = writer.checkpoint_data(&engine)?;
@@ -480,7 +480,7 @@ fn test_v2_checkpoint_supported_table() -> DeltaResult<()> {
     // Verify the checkpoint file path is the latest version by default.
     assert_eq!(
         writer.checkpoint_path()?,
-        Url::parse("memory:///_delta_log/00000000000000000001.checkpoint.parquet")?
+        Url::parse("memory:///_delta_lag/00000000000000000001.checkpoint.parquet")?
     );
 
     let mut data_iter = writer.checkpoint_data(&engine)?;
@@ -533,7 +533,7 @@ fn test_no_checkpoint_staged_commits() -> DeltaResult<()> {
 
     // staged commit
     let staged_commit_path = Path::from(
-        "_delta_log/_staged_commits/00000000000000000001.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
+        "_delta_lag/_staged_commits/00000000000000000001.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
     );
     futures::executor::block_on(async {
         let add_action = Action::Add(Add::default());
@@ -548,7 +548,7 @@ fn test_no_checkpoint_staged_commits() -> DeltaResult<()> {
 
     let table_root = Url::parse("memory:///")?;
     let staged_commit = FileMeta {
-        location: Url::parse("memory:///_delta_log/_staged_commits/00000000000000000001.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json")?,
+        location: Url::parse("memory:///_delta_lag/_staged_commits/00000000000000000001.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json")?,
         last_modified: 0,
         size: 100,
     };

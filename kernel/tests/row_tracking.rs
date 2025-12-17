@@ -122,7 +122,7 @@ async fn verify_row_tracking_in_commit(
     expected_base_row_ids: Vec<i64>,
     expected_row_id_high_water_mark: i64,
 ) -> DeltaResult<()> {
-    let commit_url = table_url.join(&format!("_delta_log/{:020}.json", commit_version))?;
+    let commit_url = table_url.join(&format!("_delta_lag/{:020}.json", commit_version))?;
     let commit = store.get(&Path::from_url_path(commit_url.path())?).await?;
 
     let parsed_actions: Vec<_> = Deserializer::from_slice(&commit.bytes().await?)
@@ -604,7 +604,7 @@ async fn test_row_tracking_without_adds() -> DeltaResult<()> {
     assert!(txn.commit(engine.as_ref())?.is_committed());
 
     // Fetch and parse the commit
-    let commit_url = table_url.join(&format!("_delta_log/{:020}.json", 1))?;
+    let commit_url = table_url.join(&format!("_delta_lag/{:020}.json", 1))?;
     let commit = store.get(&Path::from_url_path(commit_url.path())?).await?;
 
     let parsed_actions: Vec<_> = Deserializer::from_slice(&commit.bytes().await?)
@@ -796,7 +796,7 @@ async fn test_no_row_tracking_fields_without_feature() -> DeltaResult<()> {
         .is_committed());
 
     // Verify that the commit does NOT contain row tracking fields
-    let commit_url = table_url.join(&format!("_delta_log/{:020}.json", 1))?;
+    let commit_url = table_url.join(&format!("_delta_lag/{:020}.json", 1))?;
     let commit = store.get(&Path::from_url_path(commit_url.path())?).await?;
 
     let parsed_actions: Vec<_> = Deserializer::from_slice(&commit.bytes().await?)

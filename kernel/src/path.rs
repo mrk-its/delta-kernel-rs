@@ -21,8 +21,8 @@ const MULTIPART_PART_LEN: usize = 10;
 const UUID_PART_LEN: usize = 36;
 
 /// The subdirectory name within the table root where the delta log resides
-const DELTA_LOG_DIR: &str = "_delta_log";
-const DELTA_LOG_DIR_WITH_SLASH: &str = "_delta_log/";
+const DELTA_LOG_DIR: &str = "_delta_lag";
+const DELTA_LOG_DIR_WITH_SLASH: &str = "_delta_lag/";
 /// The subdirectory name within the delta log where staged commits reside
 const STAGED_COMMITS_DIR: &str = "_staged_commits/";
 
@@ -465,7 +465,7 @@ mod tests {
     }
 
     fn table_log_dir_url() -> Url {
-        let path = PathBuf::from("./tests/data/table-with-dv-small/_delta_log/");
+        let path = PathBuf::from("./tests/data/table-with-dv-small/_delta_lag/");
         let path = std::fs::canonicalize(path).unwrap();
         assert!(path.is_dir());
         let url = url::Url::from_directory_path(path).unwrap();
@@ -481,7 +481,7 @@ mod tests {
         let log_path = table_log_dir.join("subdir/").unwrap();
         assert!(log_path
             .path()
-            .ends_with("/tests/data/table-with-dv-small/_delta_log/subdir/"));
+            .ends_with("/tests/data/table-with-dv-small/_delta_lag/subdir/"));
         let log_path = ParsedLogPath::try_from(log_path).unwrap();
         assert!(log_path.is_none());
 
@@ -988,7 +988,7 @@ mod tests {
 
         // Create ParsedLogPath for the commit file
         let commit_path = table_url
-            .join("_delta_log/00000000000000000000.json")
+            .join("_delta_lag/00000000000000000000.json")
             .unwrap();
         let parsed_path = ParsedLogPath::try_from(FileMeta {
             location: commit_path,
@@ -1017,7 +1017,7 @@ mod tests {
 
         // Create ParsedLogPath for the commit file
         let commit_path = table_url
-            .join("_delta_log/00000000000000000000.json")
+            .join("_delta_lag/00000000000000000000.json")
             .unwrap();
         let parsed_path = ParsedLogPath::try_from(FileMeta {
             location: commit_path,
@@ -1039,7 +1039,7 @@ mod tests {
 
         // Create a checkpoint file (not a commit file)
         let checkpoint_path = table_url
-            .join("_delta_log/00000000000000000000.checkpoint.parquet")
+            .join("_delta_lag/00000000000000000000.checkpoint.parquet")
             .unwrap();
         let parsed_path = ParsedLogPath::try_from(FileMeta {
             location: checkpoint_path,

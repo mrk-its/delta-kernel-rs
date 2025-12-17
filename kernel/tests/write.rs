@@ -76,7 +76,7 @@ async fn test_commit_info() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit1 = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -227,7 +227,7 @@ async fn test_commit_info_action() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -278,7 +278,7 @@ async fn test_append() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit1 = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -373,7 +373,7 @@ async fn test_no_add_actions() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit1 = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -489,7 +489,7 @@ async fn test_append_partitioned() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit1 = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -684,7 +684,7 @@ async fn test_write_txn_actions() -> Result<(), Box<dyn std::error::Error>> {
 
         let commit1 = store
             .get(&Path::from(format!(
-                "/{table_name}/_delta_log/00000000000000000001.json"
+                "/{table_name}/_delta_lag/00000000000000000001.json"
             )))
             .await?;
 
@@ -831,7 +831,7 @@ async fn test_append_timestamp_ntz() -> Result<(), Box<dyn std::error::Error>> {
     // Verify the commit was written correctly
     let commit1 = store
         .get(&Path::from(
-            "/test_table_timestamp_ntz/_delta_log/00000000000000000001.json",
+            "/test_table_timestamp_ntz/_delta_lag/00000000000000000001.json",
         ))
         .await?;
 
@@ -1025,7 +1025,7 @@ async fn test_append_variant() -> Result<(), Box<dyn std::error::Error>> {
 
     // Verify the commit was written correctly
     let commit1_url = tmp_test_dir_url
-        .join("test_table_variant/_delta_log/00000000000000000001.json")
+        .join("test_table_variant/_delta_lag/00000000000000000001.json")
         .unwrap();
     let commit1 = store
         .get(&Path::from_url_path(commit1_url.path()).unwrap())
@@ -1198,7 +1198,7 @@ async fn test_shredded_variant_read_rejection() -> Result<(), Box<dyn std::error
 
     // Verify the commit was written correctly
     let commit1_url = tmp_test_dir_url
-        .join("test_table_variant_2/_delta_log/00000000000000000001.json")
+        .join("test_table_variant_2/_delta_lag/00000000000000000001.json")
         .unwrap();
     let commit1 = store
         .get(&Path::from_url_path(commit1_url.path()).unwrap())
@@ -1265,7 +1265,7 @@ async fn test_set_domain_metadata_basic() -> Result<(), Box<dyn std::error::Erro
 
     let commit_data = store
         .get(&Path::from(format!(
-            "/{table_name}/_delta_log/00000000000000000001.json"
+            "/{table_name}/_delta_lag/00000000000000000001.json"
         )))
         .await?
         .bytes()
@@ -1460,7 +1460,7 @@ async fn test_remove_domain_metadata_non_existent_domain() -> Result<(), Box<dyn
 
     let commit_data = store
         .get(&Path::from(format!(
-            "/{table_name}/_delta_log/00000000000000000001.json"
+            "/{table_name}/_delta_lag/00000000000000000001.json"
         )))
         .await?
         .bytes()
@@ -1604,7 +1604,7 @@ async fn test_domain_metadata_set_then_remove() -> Result<(), Box<dyn std::error
     // verify removal commit preserves the previous configuration
     let commit_data = store
         .get(&Path::from(format!(
-            "/{table_name}/_delta_log/00000000000000000002.json"
+            "/{table_name}/_delta_lag/00000000000000000002.json"
         )))
         .await?
         .bytes()
@@ -1637,7 +1637,7 @@ async fn get_ict_at_version(
     table_url: &Url,
     version: u64,
 ) -> Result<i64, Box<dyn std::error::Error>> {
-    let commit_path = table_url.join(&format!("_delta_log/{:020}.json", version))?;
+    let commit_path = table_url.join(&format!("_delta_lag/{:020}.json", version))?;
     let commit = store.get(&Path::from_url_path(commit_path.path())?).await?;
     let commit_content = String::from_utf8(commit.bytes().await?.to_vec())?;
 
@@ -1862,7 +1862,7 @@ async fn test_remove_files_adds_expected_entries() -> Result<(), Box<dyn std::er
 
             // Read the commit log directly to verify remove actions
             let commit_path =
-                tmp_table_path.join(format!("_delta_log/{:020}.json", commit_version));
+                tmp_table_path.join(format!("_delta_lag/{:020}.json", commit_version));
             let commit_content = std::fs::read_to_string(commit_path)?;
 
             let parsed_commits: Vec<_> = Deserializer::from_str(&commit_content)

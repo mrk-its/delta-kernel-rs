@@ -539,7 +539,7 @@ mod tests {
         let store = Arc::new(LocalFileSystem::new());
 
         let path = std::fs::canonicalize(PathBuf::from(
-            "./tests/data/table-with-dv-small/_delta_log/00000000000000000000.json",
+            "./tests/data/table-with-dv-small/_delta_lag/00000000000000000000.json",
         ))
         .unwrap();
         let url = Url::from_file_path(path).unwrap();

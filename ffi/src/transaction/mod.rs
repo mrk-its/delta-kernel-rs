@@ -356,7 +356,7 @@ mod tests {
 
             // Confirm that our commit is what we expect
             let commit1_url = table_url
-                .join("_delta_log/00000000000000000001.json")
+                .join("_delta_lag/00000000000000000001.json")
                 .unwrap();
             let commit1 = store
                 .get(&Path::from_url_path(commit1_url.path()).unwrap())

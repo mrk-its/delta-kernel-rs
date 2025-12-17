@@ -294,7 +294,7 @@ mod tests {
         let engine = DefaultEngine::new(store);
         let files: Vec<_> = engine
             .storage_handler()
-            .list_from(&table_root.join("_delta_log").unwrap().join("0").unwrap())
+            .list_from(&table_root.join("_delta_lag").unwrap().join("0").unwrap())
             .unwrap()
             .try_collect()
             .unwrap();
@@ -324,7 +324,7 @@ mod tests {
         let engine = DefaultEngine::new(store);
         let files = engine
             .storage_handler()
-            .list_from(&url.join("_delta_log").unwrap().join("0").unwrap())
+            .list_from(&url.join("_delta_lag").unwrap().join("0").unwrap())
             .unwrap();
         let mut len = 0;
         for (file, expected) in files.zip(expected_names.iter()) {

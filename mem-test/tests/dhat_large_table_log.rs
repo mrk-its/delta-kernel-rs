@@ -23,7 +23,7 @@ const TOTAL_ACTIONS: u64 = 1_000_000; // total add/remove actions across all com
 
 /// Generate a delta log with NUM_COMMITS commit files and TOTAL_ACTIONS add/remove action pairs
 fn generate_delta_log(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    let delta_log_path = path.join("_delta_log");
+    let delta_log_path = path.join("_delta_lag");
     create_dir_all(&delta_log_path)?;
 
     let actions_per_commit = TOTAL_ACTIONS / NUM_COMMITS;

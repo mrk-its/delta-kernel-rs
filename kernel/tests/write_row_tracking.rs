@@ -96,7 +96,7 @@ async fn test_row_tracking_fields_in_add_and_remove_actions(
 
     // ===== VERIFY: Check add action contains row tracking fields =====
     let commit1_url = tmp_test_dir_url
-        .join("test_row_tracking/_delta_log/00000000000000000001.json")
+        .join("test_row_tracking/_delta_lag/00000000000000000001.json")
         .unwrap();
     let commit1 = store
         .get(&Path::from_url_path(commit1_url.path()).unwrap())
@@ -159,7 +159,7 @@ async fn test_row_tracking_fields_in_add_and_remove_actions(
 
     // ===== VERIFY: Check remove action contains row tracking fields =====
     let commit2_url = tmp_test_dir_url
-        .join("test_row_tracking/_delta_log/00000000000000000002.json")
+        .join("test_row_tracking/_delta_lag/00000000000000000002.json")
         .unwrap();
     let commit2 = store
         .get(&Path::from_url_path(commit2_url.path()).unwrap())

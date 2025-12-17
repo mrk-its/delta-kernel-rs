@@ -85,7 +85,7 @@ impl SnapshotBuilder {
         if let Some(table_root) = self.table_root {
             let log_segment = LogSegment::for_snapshot(
                 engine.storage_handler().as_ref(),
-                table_root.join("_delta_log/")?,
+                table_root.join("_delta_lag/")?,
                 log_tail,
                 self.version,
             )?;
@@ -162,7 +162,7 @@ mod tests {
             .collect_vec()
             .join("\n");
 
-        let path = object_store::path::Path::from(format!("_delta_log/{:020}.json", 0).as_str());
+        let path = object_store::path::Path::from(format!("_delta_lag/{:020}.json", 0).as_str());
         futures::executor::block_on(async { store.put(&path, commit0_data.into()).await })?;
 
         // Create commit 1 with a single addFile action
@@ -185,7 +185,7 @@ mod tests {
             .collect_vec()
             .join("\n");
 
-        let path = object_store::path::Path::from(format!("_delta_log/{:020}.json", 1).as_str());
+        let path = object_store::path::Path::from(format!("_delta_lag/{:020}.json", 1).as_str());
         futures::executor::block_on(async { store.put(&path, commit1_data.into()).await })?;
 
         Ok(())

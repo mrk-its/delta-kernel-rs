@@ -60,7 +60,7 @@ fn write_large_parquet_to(path: &Path) -> Result<(), Box<dyn std::error::Error>>
 /// create a _delta_log/00000000000000000000.json file with a single add file for our 1.parquet
 /// above
 fn create_commit(path: &Path) -> Result<(), Box<dyn std::error::Error>> {
-    let delta_log_path = path.join("_delta_log");
+    let delta_log_path = path.join("_delta_lag");
     create_dir_all(&delta_log_path)?;
     let commit_path = delta_log_path.join("00000000000000000000.json");
     let mut file = File::create(&commit_path)?;

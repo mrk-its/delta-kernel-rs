@@ -1523,21 +1523,21 @@ async fn test_invalid_files_are_skipped() -> Result<(), Box<dyn std::error::Erro
     let engine = Arc::new(DefaultEngine::new(storage.clone()));
 
     let invalid_files = [
-        "_delta_log/0.zip",
-        "_delta_log/_copy_into_log/0.zip",
-        "_delta_log/_ignore_me/00000000000000000000.json",
-        "_delta_log/_and_me/00000000000000000000.checkpoint.parquet",
-        "_delta_log/02184.json",
-        "_delta_log/0x000000000000000000.checkpoint.parquet",
+        "_delta_lag/0.zip",
+        "_delta_lag/_copy_into_log/0.zip",
+        "_delta_lag/_ignore_me/00000000000000000000.json",
+        "_delta_lag/_and_me/00000000000000000000.checkpoint.parquet",
+        "_delta_lag/02184.json",
+        "_delta_lag/0x000000000000000000.checkpoint.parquet",
         "00000000000000000000.json",
-        "_delta_log/_staged_commits/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
-        "_delta_log/my_random_dir/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
-        "_delta_log/my_random_dir/_delta_log/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
-        "_delta_log/_delta_log/00000000000000000000.json",
-        "_delta_log/_delta_log/00000000000000000000.checkpoint.parquet",
-        "_delta_log/something/_delta_log/00000000000000000000.crc",
-        "_delta_log/something/_delta_log/00000000000000000000.json",
-        "_delta_log/something/_delta_log/00000000000000000000.checkpoint.parquet",
+        "_delta_lag/_staged_commits/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
+        "_delta_lag/my_random_dir/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
+        "_delta_log/my_random_dir/_delta_lag/_staged_commits/00000000000000000000.3a0d65cd-4056-49b8-937b-95f9e3ee90e5.json",
+        "_delta_log/_delta_lag/00000000000000000000.json",
+        "_delta_log/_delta_lag/00000000000000000000.checkpoint.parquet",
+        "_delta_log/something/_delta_lag/00000000000000000000.crc",
+        "_delta_log/something/_delta_lag/00000000000000000000.json",
+        "_delta_log/something/_delta_lag/00000000000000000000.checkpoint.parquet",
     ];
 
     fn get_file_path_for_test(path: &ParsedLogPath) -> &str {

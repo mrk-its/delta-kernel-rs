@@ -1043,7 +1043,7 @@ mod tests {
         let path = "memory:///";
 
         let commit1_path = format!(
-            "{}_delta_log/_staged_commits/{}",
+            "{}_delta_lag/_staged_commits/{}",
             path,
             commit1.filename().unwrap()
         );

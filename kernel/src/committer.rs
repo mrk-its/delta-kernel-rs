@@ -199,7 +199,7 @@ mod tests {
         let published_path = commit_metadata.published_commit_path().unwrap();
         assert_eq!(
             published_path.as_str(),
-            "s3://my-bucket/path/to/table/_delta_log/00000000000000000042.json"
+            "s3://my-bucket/path/to/table/_delta_lag/00000000000000000042.json"
         );
 
         // staged commit path
@@ -208,7 +208,7 @@ mod tests {
 
         assert!(
             staged_path_str.starts_with(
-                "s3://my-bucket/path/to/table/_delta_log/_staged_commits/00000000000000000042."
+                "s3://my-bucket/path/to/table/_delta_lag/_staged_commits/00000000000000000042."
             ),
             "Staged path should start with the correct prefix, got: {}",
             staged_path_str
@@ -220,7 +220,7 @@ mod tests {
         );
         let uuid_str = staged_path_str
             .strip_prefix(
-                "s3://my-bucket/path/to/table/_delta_log/_staged_commits/00000000000000000042.",
+                "s3://my-bucket/path/to/table/_delta_lag/_staged_commits/00000000000000000042.",
             )
             .and_then(|s| s.strip_suffix(".json"))
             .expect("Staged path should have expected format");
@@ -240,7 +240,7 @@ mod tests {
             r#"{"metaData":{"id":"test-id","format":{"provider":"parquet","options":{}},"schemaString":"{\"type\":\"struct\",\"fields\":[]}","partitionColumns":[],"configuration":{},"createdTime":1234567890}}"#,
         ].join("\n");
 
-        let commit_path = object_store::path::Path::from("_delta_log/00000000000000000000.json");
+        let commit_path = object_store::path::Path::from("_delta_lag/00000000000000000000.json");
         storage.put(&commit_path, actions.into()).await.unwrap();
 
         let snapshot = crate::snapshot::SnapshotBuilder::new_for(table_root)

@@ -186,19 +186,19 @@ pub fn generate_simple_batch() -> Result<RecordBatch, ArrowError> {
 
 /// get an ObjectStore path for a delta file, based on the version
 pub fn delta_path_for_version(version: u64, suffix: &str) -> Path {
-    let path = format!("_delta_log/{version:020}.{suffix}");
+    let path = format!("_delta_lag/{version:020}.{suffix}");
     Path::from(path.as_str())
 }
 
 pub fn staged_commit_path_for_version(version: u64) -> Path {
     let uuid = uuid::Uuid::new_v4();
-    let path = format!("_delta_log/_staged_commits/{version:020}.{uuid}.json");
+    let path = format!("_delta_lag/_staged_commits/{version:020}.{uuid}.json");
     Path::from(path.as_str())
 }
 
 /// get an ObjectStore path for a compressed log file, based on the start/end versions
 pub fn compacted_log_path_for_versions(start_version: u64, end_version: u64, suffix: &str) -> Path {
-    let path = format!("_delta_log/{start_version:020}.{end_version:020}.compacted.{suffix}");
+    let path = format!("_delta_lag/{start_version:020}.{end_version:020}.compacted.{suffix}");
     Path::from(path.as_str())
 }
 
@@ -382,7 +382,7 @@ pub async fn create_table(
     };
 
     // put 0.json with protocol + metadata
-    let path = table_path.join("_delta_log/00000000000000000000.json")?;
+    let path = table_path.join("_delta_lag/00000000000000000000.json")?;
 
     store
         .put(&Path::from_url_path(path.path())?, data.into())
